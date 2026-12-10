@@ -1,3 +1,4 @@
+@"
 # Python
 __pycache__/
 *.py[cod]
@@ -6,7 +7,7 @@ venv/
 *.egg-info/
 .pytest_cache/
 
-# Данные игры (не коммитим прогресс)
+# Данные игры
 shop.db
 *.db
 *.sqlite3
@@ -14,6 +15,7 @@ shop.db
 # Секреты
 .env
 .env.local
+.env.*.local
 
 # IDE / OS
 .vscode/
@@ -23,3 +25,4 @@ Thumbs.db
 
 # Логи
 *.log
+"@ | Out-File -Encoding utf8 .gitignore
