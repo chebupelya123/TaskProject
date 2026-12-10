@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>От ларька до торговой сети</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <header class="topbar">
+    <div class="rowline">
+      <span class="stage-badge" id="stageBadge">Ларёк</span>
+      <div>
+        <div class="lbl">Игровой день</div>
+        <div class="val" id="dayLabel">1</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Деньги магазина</div><div class="val money" id="moneyLabel">—</div></div>
+      <div class="stat"><div class="lbl">Забрано игроком</div><div class="val" id="playerLabel">—</div></div>
+      <div class="stat"><div class="lbl">Выручка</div><div class="val good" id="revLabel">—</div></div>
+      <div class="stat"><div class="lbl">Расходы</div><div class="val bad" id="expLabel">—</div></div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <main>
+      <!-- СЦЕНА -->
+      <section class="card">
+        <h2>Магазин <span class="muted small" id="shopName">Ларёк у дома</span></h2>
+        <div class="scene" id="scene">
+          <div class="hint">Покупатели приходят за товарами</div>
+          <div class="shelf-row" id="shelfRow"></div>
+          <div class="shop-icon" id="shopIcon">🏪</div>
+          <div class="customers" id="customersLayer"></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="btnDay">▶ Следующий день</button>
+          <button class="warn" id="btnSim">⏩ Симуляция 5 дней</button>
+          <button class="good" id="btnOrderAll">📦 Заказать всё до нормы</button>
+          <button id="btnWithdraw">💰 Забрать 20% прибыли</button>
+        </div>
+        <div class="footer-note" id="dayResult">Нажмите «Следующий день», чтобы начать торговлю.</div>
+      </section>
+
+      <!-- ТОВАРЫ -->
+      <section class="card">
+        <h2>Товары и остатки</h2>
+        <div class="filterbar">
+          <input id="prodSearch" placeholder="🔍 Поиск товара...">
+          <select id="prodFilter">
+            <option value="all">Все</option>
+            <option value="available">Только доступные</option>
+            <option value="low">Низкий остаток (&lt; 5)</option>
+            <option value="out">Нет в наличии</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Товар</th><th class="num">Остаток</th><th class="num">Закупка</th>
+              <th class="num">Цена</th><th class="num">Маржа</th>
+              <th class="num">Продано</th><th>Заказ</th>
+            </tr></thead>
+            <tbody id="prodBody"></tbody>
+          </table>
+        </div>
+        <div class="footer-note">
+          Поставка увеличивает запас и уменьшает деньги. Продажа уменьшает запас и увеличивает деньги.
+          Если денег не хватает — поставка отменяется, деньги не списываются.
+        </div>
+      </section>
+
+      <!-- ОПЕРАЦИИ -->
+      <section class="card">
+        <h2>История операций</h2>
+        <div class="filterbar">
+          <input id="opSearch" placeholder="🔍 Поиск по товару...">
+          <select id="opType">
+            <option value="">Все типы</option>
+            <option value="supply">Поставка</option>
+            <option value="sell">Продажа</option>
+            <option value="buy">Закупка/развитие</option>
+            <option value="withdraw">Изъятие игроком</option>
+            <option value="auto">Автоматизация</option>
+          </select>
+          <input id="opDayFrom" type="number" min="1" placeholder="День с" style="width:90px">
+          <input id="opDayTo" type="number" min="1" placeholder="День по" style="width:90px">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>День</th><th>Тип</th><th>Товар</th><th class="num">Кол-во</th>
+              <th class="num">Сумма</th><th class="num">Запас после</th>
+              <th class="num">Деньги после</th>
+            </tr></thead>
+            <tbody id="opBody"></tbody>
+          </table>
+        </div>
+        <div class="footer-note" id="reconcile"></div>
+      </section>
+    </main>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <aside>
+      <!-- РАЗВИТИЕ -->
+      <section class="card">
+        <h2>Развитие бизнеса</h2>
+        <div id="stageInfo"></div>
+        <div class="progress"><div id="stageProgress"></div></div>
+        <div class="footer-note" id="stageHint"></div>
+        <div class="actions"><button class="primary" id="btnExpand" disabled>Расширить</button></div>
+      </section>
+
+      <!-- АВТОМАТИЗАЦИЯ -->
+      <section class="card">
+        <h2>Автоматизация</h2>
+        <label class="rowline gap">
+          <input type="checkbox" id="autoEnabled">
+          <span>Автозаказ при остатке ниже нормы</span>
+        </label>
+        <div class="rowline gap">
+          <span class="muted grow">Порог остатка</span>
+          <input type="number" id="autoThreshold" min="0" max="50" value="3" class="num-input">
+        </div>
+        <div class="rowline gap">
+          <span class="muted grow">Заказывать до</span>
+          <input type="number" id="autoTarget" min="1" max="100" value="10" class="num-input">
+        </div>
+        <div class="actions"><button id="btnAutoSave">Сохранить правило</button></div>
+        <div class="footer-note" id="autoLog">Автоматизация выключена.</div>
+      </section>
+
+      <!-- АДАПТАЦИЯ -->
+      <section class="card">
+        <h2>Адаптация спроса</h2>
+        <div class="footer-note" id="adaptInfo">—</div>
+        <div class="actions"><button class="danger" id="btnAdaptReset">Сбросить адаптацию</button></div>
+      </section>
+
+      <!-- СВОДКА -->
+      <section class="card">
+        <h2>Сводка</h2>
+        <div id="summary"></div>
+        <details class="mt">
+          <summary>Как считаются итоги</summary>
+          <div class="help">
+            <b>Выручка</b> — сумма всех продаж.<br>
+            <b>Расходы</b> — сумма всех закупок и развития.<br>
+            <b>Прибыль магазина</b> = выручка − расходы.<br>
+            <b>Забрано игроком</b> — отдельный счёт, не входит в кассу.<br>
+            Сверка: суммы операций каждого типа должны совпадать со сводкой.
+          </div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
